@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Финансовая Математика — 9Б</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&family=Unbounded:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#F5C518;--g2:#E8A800;--g3:#FFE566;--gd:#7A5C00;
+  --bg:#07080C;--c1:#0D0F14;--c2:#131620;--c3:#1A1E28;
+  --tx:#EDE8D5;--txd:#6B6458;--txm:#9A9080;
+  --teal:#3DDCBE;--red:#FF5C5C;--blue:#4D9EFF;--green:#3DDC84;
+  --r:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--tx);font-family:'Unbounded',sans-serif;overflow:hidden;user-select:none}
+
+#scene{width:100vw;height:100vh;perspective:1400px;perspective-origin:50% 50%;position:relative;overflow:hidden}
+#cube{width:100%;height:100%;transform-style:preserve-3d;position:relative}
+.slide{position:absolute;inset:0;transform-style:preserve-3d;backface-visibility:hidden;display:flex;flex-direction:column;overflow:hidden}
+.slide.hidden{display:none!important}
+
+/* 3D Cube transitions */
+.cube-out-l{animation:cubeOL .65s cubic-bezier(.55,0,.45,1) forwards}
+.cube-out-r{animation:cubeOR .65s cubic-bezier(.55,0,.45,1) forwards}
+.cube-in-r{animation:cubeIR .65s cubic-bezier(.55,0,.45,1) forwards}
+.cube-in-l{animation:cubeIL .65s cubic-bezier(.55,0,.45,1) forwards}
+@keyframes cubeOL{from{transform:perspective(1400px) rotateY(0) translateZ(0);opacity:1}to{transform:perspective(1400px) rotateY(-90deg) translateZ(-300px);opacity:.1}}
+@keyframes cubeOR{from{transform:perspective(1400px) rotateY(0) translateZ(0);opacity:1}to{transform:perspective(1400px) rotateY(90deg) translateZ(-300px);opacity:.1}}
+@keyframes cubeIR{from{transform:perspective(1400px) rotateY(90deg) translateZ(-300px);opacity:.1}to{transform:perspective(1400px) rotateY(0) translateZ(0);opacity:1}}
+@keyframes cubeIL{from{transform:perspective(1400px) rotateY(-90deg) translateZ(-300px);opacity:.1}to{transform:perspective(1400px) rotateY(0) translateZ(0);opacity:1}}
+
+/* START */
+#start{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;background:radial-gradient(ellipse 90% 80% at 50% 60%,#1a1400 0%,#07080C 100%)}
+#startcvs{position:absolute;inset:0;pointer-events:none}
+.st-in{position:relative;z-index:2;text-align:center}
+.st-ey{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--g);margin-bottom:24px;opacity:.8}
+.st-h{font-size:clamp(42px,8vw,100px);font-weight:900;line-height:1;background:linear-gradient(135deg,#FFE566,#F5C518,#C9912A,#F5C518,#FFE566);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:200%;animation:shimmer 4s linear infinite}
+@keyframes shimmer{from{background-position:0%}to{background-position:200%}}
+.st-sub{font-size:13px;color:var(--txm);margin-top:16px;letter-spacing:1px;font-weight:300}
+.btn-go{position:relative;z-index:2;padding:18px 60px;border-radius:50px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--g2),var(--g),var(--g3));color:#07080C;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;box-shadow:0 0 40px rgba(245,197,24,.4),0 8px 30px rgba(0,0,0,.5);transition:all .3s}
+.btn-go:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 0 60px rgba(245,197,24,.6),0 14px 40px rgba(0,0,0,.5)}
+
+/* NAV */
+#nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:500;background:rgba(7,8,12,.75);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.07);border-radius:50px;padding:8px 14px}
+.narr{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--txm);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.narr:hover{background:rgba(245,197,24,.15);border-color:var(--g);color:var(--g)}
+#dots{display:flex;gap:5px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.15);cursor:pointer;transition:all .3s}
+.dot.on{background:var(--g);transform:scale(1.5);box-shadow:0 0 8px var(--g)}
+#ctr{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--txd);min-width:46px;text-align:center}
+.nmenu{padding:5px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--txm);font-size:10px;font-family:'Unbounded',sans-serif;cursor:pointer;transition:all .2s;letter-spacing:.5px}
+.nmenu:hover{background:rgba(245,197,24,.1);color:var(--g)}
+
+/* PROGRESS */
+#prog{position:fixed;top:0;left:0;right:0;height:2px;z-index:400;background:rgba(255,255,255,.04)}
+#pfill{height:100%;background:linear-gradient(90deg,var(--gd),var(--g),var(--g3));transition:width .5s;box-shadow:0 0 8px var(--g)}
+
+/* SHARED */
+.ey{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--g);font-weight:700;margin-bottom:8px}
+.sh{font-size:clamp(20px,3.2vw,42px);font-weight:700;line-height:1.1}
+.panel{background:var(--c1);border:1px solid rgba(255,255,255,.06);border-radius:16px}
+.panel:hover{border-color:rgba(245,197,24,.15)}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.tg{background:rgba(245,197,24,.12);color:var(--g);border:1px solid rgba(245,197,24,.25)}
+.tt{background:rgba(61,220,190,.12);color:var(--teal);border:1px solid rgba(61,220,190,.25)}
+.tr{background:rgba(255,92,92,.12);color:var(--red);border:1px solid rgba(255,92,92,.25)}
+.tb{background:rgba(77,158,255,.12);color:var(--blue);border:1px solid rgba(77,158,255,.25)}
+
+/* fade-in animations triggered by .on class */
+.fi{opacity:0;transform:translateY(16px);transition:all .55s}
+.fir{opacity:0;transform:translateX(20px);transition:all .55s}
+.fil{opacity:0;transform:translateX(-20px);transition:all .55s}
+.fs{opacity:0;transform:scale(.93);transition:all .55s}
+.on .fi{opacity:1;transform:none}
+.on .fir{opacity:1;transform:none}
+.on .fil{opacity:1;transform:none}
+.on .fs{opacity:1;transform:none}
+.d1{transition-delay:.1s!important}.d2{transition-delay:.22s!important}.d3{transition-delay:.34s!important}
+.d4{transition-delay:.46s!important}.d5{transition-delay:.58s!important}.d6{transition-delay:.7s!important}
+
+/* ──────── SLIDE 1 ──────── */
+#s1{background:radial-gradient(ellipse 100% 80% at 50% 60%,#160E00 0%,var(--bg) 70%)}
+#s1cvs{position:absolute;inset:0;pointer-events:none}
+.s1i{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:0;text-align:center;padding:60px}
+.s1ey{font-size:9px;letter-spacing:6px;color:var(--g);text-transform:uppercase;opacity:0;transform:translateY(12px);transition:all .7s .1s}
+.on .s1ey{opacity:1;transform:none}
+.s1h{font-size:clamp(52px,10vw,128px);font-weight:900;line-height:.92;background:linear-gradient(135deg,#FFE566 0%,#F5C518 40%,#C9912A 60%,#F5C518 80%,#FFE566 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;opacity:0;transform:scale(.88);transition:all .9s .3s cubic-bezier(.2,.8,.2,1)}
+.on .s1h{opacity:1;transform:scale(1)}
+.s1ln{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--g),transparent);margin:22px auto;opacity:0;transition:all .6s .75s}
+.on .s1ln{opacity:1}
+.s1d{font-size:13px;color:var(--txm);font-weight:300;letter-spacing:2px;opacity:0;transition:all .7s .95s}
+.on .s1d{opacity:1}
+.s1au{display:flex;gap:14px;margin-top:34px;justify-content:center;flex-wrap:wrap;opacity:0;transition:all .7s 1.15s}
+.on .s1au{opacity:1}
+.s1a{padding:8px 22px;border-radius:30px;border:1px solid rgba(245,197,24,.3);background:rgba(245,197,24,.06);font-size:12px;color:var(--g);font-weight:400;letter-spacing:.5px}
+
+/* ──────── SLIDE 2 ──────── */
+#s2{background:linear-gradient(135deg,#090B10 0%,#070809 100%);padding:46px 60px 48px;position:relative}
+#s2bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+.s2g{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;flex:1;min-height:0;margin-top:18px;position:relative;z-index:1}
+.s2left{display:flex;flex-direction:column;gap:12px}
+.ic{display:flex;gap:14px;align-items:flex-start;padding:16px 20px;border-radius:14px;background:var(--c1);border:1px solid rgba(255,255,255,.06);transition:all .3s;cursor:default}
+.ic:hover{border-color:rgba(245,197,24,.25);background:var(--c2);transform:translateX(4px)!important}
+.ic-ico{font-size:24px;flex-shrink:0;margin-top:1px}
+.ic-l{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--g);margin-bottom:4px}
+.ic-t{font-size:11.5px;color:var(--txm);line-height:1.65;font-weight:300}
+.bignum{display:flex;align-items:center;gap:18px;padding:20px 26px;border-radius:16px;background:linear-gradient(135deg,#1a1200,#221800);border:1px solid rgba(245,197,24,.2)}
+.bnn{font-size:68px;font-weight:900;color:var(--g);line-height:1;text-shadow:0 0 40px rgba(245,197,24,.4)}
+.bnt{font-size:13px;color:var(--txm);font-weight:300;line-height:1.6;max-width:160px}
+.hyp{padding:18px 22px;border-radius:14px;background:rgba(61,220,190,.05);border:1px solid rgba(61,220,190,.2)}
+.hyq{font-size:13px;color:var(--teal);font-weight:600;line-height:1.5;margin-top:6px}
+.gl{display:flex;flex-direction:column;gap:7px}
+.gli{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--txm);font-weight:300;line-height:1.5}
+.gld{width:6px;height:6px;border-radius:50%;background:var(--g);flex-shrink:0}
+.s2right{display:flex;flex-direction:column;gap:12px}
+.goldbar-wrap{flex:1;min-height:130px;border-radius:16px;background:radial-gradient(ellipse 80% 60% at 50% 70%,#2a1e00,#120D00);border:1px solid rgba(245,197,24,.12);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+
+/* ──────── SLIDE 3 ──────── */
+#s3{background:var(--bg);display:flex;flex-direction:column;padding:36px 60px 36px;position:relative}
+#s3bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+.s3hdr{flex-shrink:0;position:relative;z-index:1}
+.s3tl{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin-top:14px;position:relative;z-index:1}
+.s3row{display:grid;grid-template-columns:130px 2px 1fr;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);transition:all .3s;cursor:default;opacity:0;transform:translateX(-24px)}
+.on .s3row:nth-child(1){opacity:1;transform:none;transition:all .55s .2s}
+.on .s3row:nth-child(2){opacity:1;transform:none;transition:all .55s .38s}
+.on .s3row:nth-child(3){opacity:1;transform:none;transition:all .55s .56s}
+.on .s3row:nth-child(4){opacity:1;transform:none;transition:all .55s .74s}
+.on .s3row:nth-child(5){opacity:1;transform:none;transition:all .55s .92s;border-bottom:none}
+.s3row:hover{border-bottom-color:rgba(245,197,24,.2)}
+.s3row:hover .s3year{color:var(--g3);text-shadow:0 0 30px rgba(245,197,24,.5)}
+.s3year{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,5vw,62px);font-weight:700;color:var(--g);line-height:1;letter-spacing:-1px;text-shadow:0 0 20px rgba(245,197,24,.3)}
+.s3div{width:2px;height:100%;background:linear-gradient(to bottom,transparent,var(--g),transparent);align-self:stretch;min-height:40px}
+.s3body{padding-left:24px}
+.s3evt{font-size:clamp(14px,1.8vw,20px);font-weight:700;color:var(--tx);margin-bottom:5px;line-height:1.2}
+.s3dsc{font-size:clamp(11px,1.1vw,13px);color:var(--txm);line-height:1.65;font-weight:300;max-width:700px}
+.s3dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:10px;flex-shrink:0;box-shadow:0 0 8px var(--g)}
+.s3b{flex-shrink:0;padding:14px 20px;border-radius:12px;background:rgba(245,197,24,.04);border-left:3px solid rgba(245,197,24,.3);font-size:11.5px;color:var(--txm);line-height:1.7;font-weight:300;position:relative;z-index:1;margin-top:12px;opacity:0;transition:all .7s 1.1s}
+.on .s3b{opacity:1}
+
+/* ──────── SLIDE 4 ──────── */
+#s4{background:var(--bg);padding:44px 60px}
+.s4g{display:grid;grid-template-columns:1fr 1.65fr;gap:22px;flex:1;min-height:0;margin-top:18px}
+.s4l{display:flex;flex-direction:column;gap:12px}
+.tc{padding:20px;border-radius:16px;border:1px solid rgba(255,255,255,.07);background:var(--c1);transition:all .3s;cursor:default;flex:1}
+.tc:hover{border-color:rgba(245,197,24,.25);transform:translateX(4px)!important}
+.tct{font-size:17px;font-weight:700;margin-bottom:7px}.tcts{color:var(--teal)}.tctc{color:var(--g)}
+.tcf{font-family:'JetBrains Mono',monospace;font-size:12px;background:rgba(0,0,0,.3);padding:9px 12px;border-radius:8px;margin:8px 0;color:var(--g3)}
+.tcd{font-size:11px;color:var(--txm);line-height:1.65;font-weight:300}
+.tc-mini{flex:1;min-height:0;position:relative;margin-top:10px;border-radius:8px;overflow:hidden}
+.tc-mini canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.s4c{position:relative;border-radius:16px;border:1px solid rgba(255,255,255,.07);background:var(--c1);overflow:hidden}
+#s4cvs{position:absolute;inset:0;width:100%!important;height:100%!important}
+.s4leg{position:absolute;bottom:56px;right:14px;display:flex;flex-direction:column;gap:5px}
+.li{display:flex;align-items:center;gap:6px;font-size:10px}
+.ld{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.s4yd{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--txd);background:rgba(0,0,0,.6);padding:4px 12px;border-radius:20px;white-space:nowrap}
+.slrow{position:absolute;bottom:14px;left:18px;right:18px;display:flex;align-items:center;gap:10px}
+.cs{flex:1;accent-color:var(--g);height:4px;cursor:pointer}
+.sl{font-size:10px;color:var(--txd);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+
+/* ──────── SLIDE 5 ──────── */
+#s5{background:var(--bg);padding:44px 60px}
+.s5g{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;flex:1;min-height:0;margin-top:16px}
+.fc{padding:22px;border-radius:16px;background:var(--c1);border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:10px;transition:all .3s;cursor:default;overflow:hidden;position:relative}
+.fc:hover{border-color:rgba(245,197,24,.2);transform:translateY(-3px)!important;background:var(--c2)}
+.fl{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+.flg{color:var(--g)}.flt{color:var(--teal)}.flr{color:var(--red)}.flb{color:var(--blue)}
+.ff{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--g3);background:rgba(0,0,0,.35);padding:11px 14px;border-radius:10px;line-height:1.7}
+.fe{font-size:11px;color:var(--txm);line-height:1.6;font-weight:300}
+.fe b{color:var(--tx)}
+.rp{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
+.rpi{padding:4px 11px;border-radius:20px;font-size:10px;border:1px solid rgba(255,255,255,.1);color:var(--txm);font-weight:300}
+.fc-viz{flex:1;min-height:40px;position:relative;border-radius:8px;overflow:hidden;margin-top:4px}
+.fc-viz canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+
+/* ──────── SLIDE 6 ──────── */
+#s6{background:var(--bg);display:flex;flex-direction:column;padding:36px 60px 36px}
+.s6list{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin-top:16px}
+.s6item{display:grid;grid-template-columns:72px 1fr auto;align-items:center;gap:20px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);cursor:default;transition:all .3s;opacity:0;transform:translateY(14px)}
+.on .s6item:nth-child(1){opacity:1;transform:none;transition:all .5s .1s}
+.on .s6item:nth-child(2){opacity:1;transform:none;transition:all .5s .2s}
+.on .s6item:nth-child(3){opacity:1;transform:none;transition:all .5s .3s}
+.on .s6item:nth-child(4){opacity:1;transform:none;transition:all .5s .4s}
+.on .s6item:nth-child(5){opacity:1;transform:none;transition:all .5s .5s}
+.on .s6item:nth-child(6){opacity:1;transform:none;transition:all .5s .6s;border-bottom:none}
+.s6item:hover{background:rgba(245,197,24,.02)}
+.s6item:hover .s6num{color:var(--g)}
+.s6item:hover .s6bar-fill{filter:brightness(1.3)}
+.s6num{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:700;color:var(--txd);line-height:1;text-align:center}
+.s6body{display:flex;flex-direction:column;gap:4px}
+.s6name-row{display:flex;align-items:center;gap:12px}
+.s6ico{font-size:20px;flex-shrink:0}
+.s6name{font-size:clamp(16px,2vw,22px);font-weight:700;color:var(--g)}
+.s6desc{font-size:clamp(11px,1.1vw,13px);color:var(--txm);line-height:1.6;font-weight:300;max-width:680px}
+.s6right{width:180px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.s6bar{height:6px;width:100%;background:rgba(255,255,255,.06);border-radius:6px;overflow:hidden}
+.s6bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gd),var(--g));width:0;transition:width 1.3s cubic-bezier(.4,0,.2,1)}
+.s6pct{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--txd)}
+
+/* ──────── SLIDE 7 ──────── */
+#s7{background:var(--bg);padding:40px 60px}
+.s7w{flex:1;display:grid;grid-template-columns:268px 1fr 196px;gap:18px;min-height:0;margin-top:14px}
+.cp{background:var(--c1);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.cpt{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--g);margin-bottom:2px}
+.sg{display:flex;flex-direction:column;gap:5px}
+.sh2{display:flex;justify-content:space-between;align-items:center}
+.sn{font-size:11px;color:var(--txm);font-weight:300}
+.sv{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--tx)}
+input[type=range]{width:100%;accent-color:var(--g);cursor:pointer;height:4px}
+.chp{background:var(--c1);border:1px solid rgba(255,255,255,.06);border-radius:16px;position:relative;overflow:hidden}
+#s7c{display:block;width:100%;height:100%}
+.cl7{position:absolute;top:12px;left:14px;display:flex;flex-direction:column;gap:4px;background:rgba(7,8,12,.8);padding:9px 12px;border-radius:10px;backdrop-filter:blur(10px)}
+.mp{background:var(--c1);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.mt{display:flex;flex-direction:column;gap:3px}
+.ml{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--txd)}
+.mv{font-size:19px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--g)}
+.msub{font-size:10px;color:var(--txm);font-weight:300}
+.pw{position:relative;flex:1;display:flex;align-items:center;justify-content:center}
+#pc{border-radius:50%}
+.pc2{position:absolute;text-align:center;pointer-events:none}
+.pcp{font-size:18px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--g)}
+.pcs{font-size:9px;color:var(--txd);letter-spacing:1px}
+
+/* ──────── SLIDE 8 ──────── */
+#s8{background:var(--bg);padding:40px 60px}
+.s8w{flex:1;display:grid;grid-template-columns:252px 1fr 210px;gap:18px;min-height:0;margin-top:14px}
+#s8c{display:block;width:100%;height:100%}
+.scc{display:flex;flex-direction:column;gap:10px}
+.scard{background:var(--c1);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:16px 18px;transition:all .3s;cursor:default}
+.scard:hover{border-color:rgba(245,197,24,.2);transform:translateX(3px)}
+.scn{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.sca{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700}
+.scd{font-size:10px;color:var(--txm);font-weight:300;line-height:1.5}
+.scg{font-size:11px;font-weight:700;margin-top:4px}
+
+/* ──────── SLIDE 9 ──────── */
+#s9{background:var(--bg);display:grid;grid-template-rows:auto auto 1fr auto;padding:36px 60px 36px;gap:0;overflow:hidden}
+.s9hdr{flex-shrink:0}
+.s9top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
+.s9def{background:var(--c1);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:18px 22px;display:flex;flex-direction:column;gap:8px}
+.s9def-title{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--g);margin-bottom:2px}
+.s9def-txt{font-size:13px;color:var(--tx);line-height:1.65;font-weight:300}
+.s9def-txt b{color:var(--g);font-weight:700}
+.s9ex{background:var(--c1);border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;gap:6px}
+.s9ex.buy{border:1px solid rgba(61,220,132,.25);background:rgba(61,220,132,.04)}
+.s9ex.sell{border:1px solid rgba(255,92,92,.25);background:rgba(255,92,92,.04)}
+.s9ex-label{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+.s9ex-label.buy{color:var(--green)}.s9ex-label.sell{color:var(--red)}
+.s9ex-price{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:700;line-height:1}
+.s9ex-price.buy{color:var(--green)}.s9ex-price.sell{color:var(--red)}
+.s9ex-meta{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--txd)}
+.s9ex-change{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;margin-top:2px}
+.s9charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.s9chart-box{background:var(--c1);border:1px solid rgba(255,255,255,.06);border-radius:14px;position:relative;overflow:hidden}
+.s9chart-box canvas{display:block;width:100%!important;height:100%!important;position:absolute;inset:0}
+.s9chart-label{position:absolute;top:10px;left:14px;font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;background:rgba(7,8,12,.8);padding:4px 10px;border-radius:20px;backdrop-filter:blur(8px)}
+.s9chart-label.buy{color:var(--green)}.s9chart-label.sell{color:var(--red)}
+.s9spread{background:var(--c1);border:1px solid rgba(61,220,132,.15);border-radius:14px;padding:14px;margin-top:14px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px}
+.s9spr-val{display:flex;flex-direction:column;gap:2px}
+.s9spr-lbl{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--green)}
+.s9spr-num{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:700;color:var(--green);line-height:1;text-shadow:0 0 20px rgba(61,220,132,.4)}
+#arbcvs{display:block}
+.s9spr-pct{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green);opacity:.7}
+.s9risks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rk{padding:10px 14px;border-radius:10px;background:rgba(255,92,92,.04);border:1px solid rgba(255,92,92,.1)}
+.rk b{display:block;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:2px}
+.rk span{font-size:11px;color:var(--txm);font-weight:300;line-height:1.45}
+
+/* ──────── SLIDE 10 ──────── */
+#s10{background:radial-gradient(ellipse 90% 70% at 50% 60%,#160E00 0%,var(--bg) 70%)}
+#s10cvs{position:absolute;inset:0;pointer-events:none}
+.s10i{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:60px;gap:28px;text-align:center}
+.s10t{font-size:clamp(34px,6vw,78px);font-weight:900;background:linear-gradient(135deg,#FFE566,#F5C518,#C9912A);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;opacity:0;transform:scale(.88);transition:all .9s .3s cubic-bezier(.2,.8,.2,1)}
+.on .s10t{opacity:1;transform:scale(1)}
+.s10r{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;opacity:0;transition:all .7s .8s}
+.on .s10r{opacity:1}
+.s10ri{background:rgba(245,197,24,.07);border:1px solid rgba(245,197,24,.2);border-radius:14px;padding:14px 20px;min-width:130px}
+.s10rl{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--g);margin-bottom:5px}
+.s10rx{font-size:11px;color:var(--txm);font-weight:300;line-height:1.5}
+.s10a{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;opacity:0;transition:all .7s 1.2s}
+.on .s10a{opacity:1}
+.s10ai{padding:10px 26px;border-radius:30px;border:1px solid rgba(245,197,24,.3);background:rgba(245,197,24,.06);font-size:13px;color:var(--g)}
+</style>
+</head>
+<body>
+<div id="prog"><div id="pfill" style="width:10%"></div></div>
+
+<!-- START -->
+<div id="start">
+  <canvas id="startcvs"></canvas>
+  <div class="st-in">
+    <div class="st-ey">Исследовательский проект · 9Б класс</div>
+    <div class="st-h">Финансовая<br>Математика</div>
+    <div class="st-sub">Шевченко Илья &amp; Гнедов Степан</div>
+  </div>
+  <button class="btn-go" onclick="beginPres()">▶&nbsp;&nbsp;Начать презентацию</button>
+</div>
+
+<!-- SCENE -->
+<div id="scene"><div id="cube">
+
+<!-- S1 TITLE -->
+<div class="slide hidden" id="s1">
+  <canvas id="s1cvs"></canvas>
+  <div class="s1i">
+    <div class="s1ey">Профильная математика · ЕГЭ задание №16</div>
+    <div class="s1h">Финансовая<br>Математика</div>
+    <div class="s1ln"></div>
+    <div class="s1d">История · Проценты · Кредиты · Вклады · Арбитраж</div>
+    <div class="s1au">
+      <div class="s1a">Шевченко Илья</div>
+      <div class="s1a">Гнедов Степан</div>
+      <div class="s1a">9Б класс</div>
+    </div>
+  </div>
+</div>
+
+<!-- S2 ВВЕДЕНИЕ -->
+<div class="slide hidden" id="s2">
+  <canvas id="s2bg" style="position:absolute;inset:0;pointer-events:none;z-index:0"></canvas>
+  <div style="padding:46px 60px 0;position:relative;z-index:1">
+    <div class="ey fi">Введение в проект</div>
+    <div class="sh fi d1">О чём этот проект?</div>
+  </div>
+  <div style="padding:14px 60px 46px;flex:1;min-height:0;overflow:hidden;position:relative;z-index:1">
+    <div class="s2g">
+      <div class="s2left">
+        <div class="ic fil d1"><div class="ic-ico">🎯</div><div><div class="ic-l">Цель</div><div class="ic-t">Научиться решать задание №16 ЕГЭ по профильной математике. Изучить виды кредитов, вкладов, арбитраж и оптимизацию.</div></div></div>
+        <div class="ic fil d2"><div class="ic-ico">🔬</div><div><div class="ic-l">Объект исследования</div><div class="ic-t">История финансовой математики, её основатели и труды. Задание ЕГЭ профильной математики №16.</div></div></div>
+        <div class="ic fil d3"><div class="ic-ico">📐</div><div><div class="ic-l">Методы</div><div class="ic-t">Анализ задач ЕГЭ №16, изучение справочных материалов, просмотр научных лекций.</div></div></div>
+        <div class="ic fil d4"><div class="ic-ico">📚</div><div><div class="ic-l">Практическая значимость</div><div class="ic-t">Результаты применимы при подготовке к ЕГЭ по профильной математике и к международным олимпиадам.</div></div></div>
+      </div>
+      <div class="s2right">
+        <div class="bignum fir d1">
+          <div class="bnn">16</div>
+          <div class="bnt">Задание ЕГЭ профильной математики — тема проекта</div>
+        </div>
+        <div class="hyp fir d2">
+          <div class="ey" style="margin:0">Гипотеза</div>
+          <div class="hyq">Сможем ли мы научиться решать задачу №16 профильного ЕГЭ по математике?</div>
+        </div>
+        <div class="gl fir d3">
+          <div style="font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--g);margin-bottom:4px">Задачи проекта</div>
+          <div class="gli"><div class="gld"></div><span>Научиться решать задачи №16 ЕГЭ</span></div>
+          <div class="gli"><div class="gld"></div><span>Изучить виды банковских вкладов</span></div>
+          <div class="gli"><div class="gld"></div><span>Изучить виды кредитов</span></div>
+          <div class="gli"><div class="gld"></div><span>Ознакомиться с оптимизацией</span></div>
+          <div class="gli"><div class="gld"></div><span>Исследовать финансовый арбитраж</span></div>
+        </div>
+        <div class="goldbar-wrap fir d4">
+          <canvas id="goldbarcvs"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S3 ИСТОРИЯ -->
+<div class="slide hidden" id="s3">
+  <canvas id="s3bg" style="position:absolute;inset:0;pointer-events:none;z-index:0"></canvas>
+  <div class="s3hdr" style="position:relative;z-index:1"><div class="ey fi">Глава 1</div><div class="sh fi d1">История финансовой математики</div></div>
+  <div class="s3tl">
+    <div class="s3row">
+      <div class="s3year">1772</div>
+      <div class="s3div"></div>
+      <div class="s3body">
+        <div class="s3name-row" style="display:flex;align-items:center;gap:10px;margin-bottom:5px">
+          <span class="s3dot"></span>
+          <span class="s3evt">Первое коммерческое училище России</span>
+        </div>
+        <div class="s3dsc">Промышленник П.А. Демидов открывает в Москве «Воспитательное училище для купеческих детей» — первое учебное заведение с программой коммерческих вычислений в России.</div>
+      </div>
+    </div>
+    <div class="s3row">
+      <div class="s3year">1804</div>
+      <div class="s3div"></div>
+      <div class="s3body">
+        <div class="s3name-row" style="display:flex;align-items:center;gap:10px;margin-bottom:5px">
+          <span class="s3dot"></span>
+          <span class="s3evt">Императорское коммерческое училище</span>
+        </div>
+        <div class="s3dsc">Учреждение получает статус Императорского Московского коммерческого училища, затем реорганизуется в Практическую коммерческую академию (1806). Математика становится ключевой дисциплиной.</div>
+      </div>
+    </div>
+    <div class="s3row">
+      <div class="s3year">1877</div>
+      <div class="s3div"></div>
+      <div class="s3body">
+        <div class="s3name-row" style="display:flex;align-items:center;gap:10px;margin-bottom:5px">
+          <span class="s3dot"></span>
+          <span class="s3evt">Коммерческая арифметика — первые учебники</span>
+        </div>
+        <div class="s3dsc">А.В. Прокофьев издаёт «Коммерческую арифметику» — первый систематизированный российский учебник по финансовым вычислениям. П.М. Гончаров пишет серию учебников для коммерческих училищ России.</div>
+      </div>
+    </div>
+    <div class="s3row">
+      <div class="s3year">1912</div>
+      <div class="s3div"></div>
+      <div class="s3body">
+        <div class="s3name-row" style="display:flex;align-items:center;gap:10px;margin-bottom:5px">
+          <span class="s3dot"></span>
+          <span class="s3evt">Московский Коммерческий Институт</span>
+        </div>
+        <div class="s3dsc">Открываются специальности «счетоводство» и «банковские вычисления». Финансовая математика становится самостоятельной академической дисциплиной — отдельной от прикладной арифметики.</div>
+      </div>
+    </div>
+    <div class="s3row">
+      <div class="s3year" style="font-size:clamp(22px,3vw,40px);letter-spacing:0">XXI век</div>
+      <div class="s3div"></div>
+      <div class="s3body">
+        <div class="s3name-row" style="display:flex;align-items:center;gap:10px;margin-bottom:5px">
+          <span class="s3dot" style="background:var(--teal);box-shadow:0 0 8px var(--teal)"></span>
+          <span class="s3evt" style="color:var(--teal)">Финансовая математика сегодня</span>
+        </div>
+        <div class="s3dsc">Ключевая дисциплина финансового менеджмента в России и мире. Башарин, Малыхин, Четыркин, Ширяев и другие учёные внесли значительный вклад. Задания ЕГЭ №16 — прямое приложение этих знаний.</div>
+      </div>
+    </div>
+  </div>
+  <div class="s3b">Путь дисциплины: <strong style="color:var(--g)">Коммерческая арифметика</strong> → <strong style="color:var(--g)">Коммерческая математика</strong> → <strong style="color:var(--teal)">Финансовая математика</strong>. Параллельно с Россией развивалась в Европе и США.</div>
+</div>
+
+<!-- S4 ПРОЦЕНТЫ -->
+<div class="slide hidden" id="s4">
+  <div style="padding:44px 60px 0"><div class="ey fi">Глава 2 — Проценты</div><div class="sh fi d1">Простые и сложные проценты</div></div>
+  <div style="padding:0 60px 48px;flex:1;min-height:0;display:flex;flex-direction:column">
+    <div class="s4g" style="flex:1;min-height:0">
+      <div class="s4l">
+        <div class="tc fi d1">
+          <div class="tct tcts">Простые %</div>
+          <div class="tcf">S(n) = P·(1 + i·n)</div>
+          <div class="tcd">База начисления постоянна — только первоначальная сумма. Рост <b style="color:var(--teal)">линейный</b>. 100 000р под 10%/год → +10 000р ежегодно.</div>
+          <div class="tc-mini"><canvas id="s4mini1"></canvas></div>
+        </div>
+        <div class="tc fi d2">
+          <div class="tct tctc">Сложные %</div>
+          <div class="tcf">S(n) = P·(1 + i)ⁿ</div>
+          <div class="tcd">Проценты добавляются к сумме — «снежный ком». Рост <b style="color:var(--g)">экспоненциальный</b>. 1000р под 10%: год 1→1100, год 2→1210, год 3→1331.</div>
+          <div class="tc-mini"><canvas id="s4mini2"></canvas></div>
+        </div>
+        <div class="tc fi d3">
+          <div style="font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--txd);margin-bottom:5px">Разные периоды</div>
+          <div class="tcf" style="font-size:11px">S = P·(1 + p/(100·m))^n</div>
+          <div class="tcd" style="font-size:10.5px">m — начислений в год, n — всего начислений. Чем чаще начисляются проценты, тем выше итоговая сумма.</div>
+          <div class="tc-mini"><canvas id="s4mini3"></canvas></div>
+        </div>
+      </div>
+      <div class="s4c fi d2">
+        <canvas id="s4cvs"></canvas>
+        <div class="s4yd" id="s4yd">P=100 000р · Год:10</div>
+        <div class="s4leg"><div class="li"><div class="ld" style="background:var(--teal)"></div><span style="font-size:10px;color:var(--txm)">Простые %</span></div><div class="li"><div class="ld" style="background:var(--g)"></div><span style="font-size:10px;color:var(--txm)">Сложные %</span></div></div>
+        <div class="slrow"><span class="sl">Лет:</span><input type="range" class="cs" id="s4sl" min="1" max="30" value="10" oninput="upS4(this.value)"><span class="sl" id="s4sv">10</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S5 ФОРМУЛЫ -->
+<div class="slide hidden" id="s5">
+  <div style="padding:44px 60px 0"><div class="ey fi">Глава 2 — Виды ставок</div><div class="sh fi d1">Формулы и виды процентных ставок</div></div>
+  <div style="padding:0 60px 46px;flex:1;min-height:0;display:flex;flex-direction:column">
+    <div class="s5g">
+      <div class="fc fi d1">
+        <div class="fl flg">% от числа</div>
+        <div class="ff">(Число × Процент) ÷ 100</div>
+        <div class="fe"><b>Пример:</b> 60% от 500 насосов = 500 × 0.6 = <b style="color:var(--g)">300 насосов</b></div>
+        <div class="rp"><span class="rpi">Нахождение части</span><span class="rpi">Базовая формула</span></div>
+        <div class="fc-viz"><canvas id="fv1"></canvas></div>
+      </div>
+      <div class="fc fi d2">
+        <div class="fl flt">Число по %</div>
+        <div class="ff">(Часть × 100) ÷ Процент</div>
+        <div class="fe"><b>Пример:</b> 138 страниц = 23% книги. Всего: 138 ÷ 0.23 = <b style="color:var(--teal)">600 стр.</b></div>
+        <div class="rp"><span class="rpi">Обратная задача</span><span class="rpi">Нахождение целого</span></div>
+        <div class="fc-viz"><canvas id="fv2"></canvas></div>
+      </div>
+      <div class="fc fi d3">
+        <div class="fl flr">Дисконтирование</div>
+        <div class="ff">PV = FV ÷ (1 + i)ⁿ<br><span style="font-size:11px;color:var(--txm)">Простое: PV = FV ÷ (1 + i·n)</span></div>
+        <div class="fe"><b>Суть:</b> текущая стоимость будущей суммы. Обратная операция к наращению.</div>
+        <div class="rp"><span class="rpi">Ставка наращения</span><span class="rpi">Учётная ставка</span><span class="rpi">Дисконтная</span></div>
+        <div class="fc-viz"><canvas id="fv3"></canvas></div>
+      </div>
+      <div class="fc fi d4">
+        <div class="fl flb">Плавающие ставки</div>
+        <div class="ff">i = базовая + маржа</div>
+        <div class="fe"><b>Базовые:</b> LIBOR (межбанк, мир), MIBOR (межбанк, РФ), <b>ставка рефинансирования ЦБ РФ</b>. Маржа — надбавка банка за риск.</div>
+        <div class="rp"><span class="rpi">Фиксированная</span><span class="rpi">Плавающая</span><span class="rpi">Дискретная</span><span class="rpi">Непрерывная</span></div>
+        <div class="fc-viz"><canvas id="fv4"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S6 КРЕДИТЫ ВИДЫ -->
+<div class="slide hidden" id="s6">
+  <div style="padding:36px 60px 0"><div class="ey fi">Глава 3 — Кредиты</div><div class="sh fi d1">Виды кредитов</div></div>
+  <div style="padding:0 60px 36px;flex:1;min-height:0;display:flex;flex-direction:column">
+    <div class="s6list">
+      <div class="s6item">
+        <div class="s6num">01</div>
+        <div class="s6body">
+          <div class="s6name-row"><span class="s6ico">🏠</span><span class="s6name">Целевые</span><span class="tag tg" style="margin-left:8px;font-size:8px">ипотека · авто</span></div>
+          <div class="s6desc">На конкретную цель — ипотека на жильё, автокредит на машину. Банк контролирует расходование средств. Ставка <b style="color:var(--g)">ниже среднего</b>, поскольку риск для банка меньше.</div>
+        </div>
+        <div class="s6right"><div class="s6bar"><div class="s6bar-fill" id="ccb1"></div></div><div class="s6pct" id="ccl1">78% надёжности</div></div>
+      </div>
+      <div class="s6item">
+        <div class="s6num">02</div>
+        <div class="s6body">
+          <div class="s6name-row"><span class="s6ico">💳</span><span class="s6name">Нецелевые</span><span class="tag tr" style="margin-left:8px;font-size:8px">потребительские</span></div>
+          <div class="s6desc">На любые цели — учёба, техника, путешествие. Деньги переводятся заёмщику напрямую. Ставка <b style="color:var(--red)">выше</b>, сумма меньше, одобрение быстрее.</div>
+        </div>
+        <div class="s6right"><div class="s6bar"><div class="s6bar-fill" id="ccb2"></div></div><div class="s6pct" id="ccl2">55% надёжности</div></div>
+      </div>
+      <div class="s6item">
+        <div class="s6num">03</div>
+        <div class="s6body">
+          <div class="s6name-row"><span class="s6ico">🔒</span><span class="s6name">Обеспеченные</span><span class="tag tb" style="margin-left:8px;font-size:8px">залог · поручитель</span></div>
+          <div class="s6desc">Обеспечены залогом (квартира, машина) или поручителем. Поручитель несёт <b style="color:var(--blue)">совместную ответственность</b> за погашение долга перед банком.</div>
+        </div>
+        <div class="s6right"><div class="s6bar"><div class="s6bar-fill" id="ccb3"></div></div><div class="s6pct" id="ccl3">88% надёжности</div></div>
+      </div>
+      <div class="s6item">
+        <div class="s6num">04</div>
+        <div class="s6body">
+          <div class="s6name-row"><span class="s6ico">⚡</span><span class="s6name">Краткосрочные</span><span class="tag tr" style="margin-left:8px;font-size:8px">до 1 года</span></div>
+          <div class="s6desc">Срок до 1 года. Чаще нецелевые. Быстрое одобрение и выдача. Часто <b style="color:var(--red)">высокая ставка</b> — потребительские кредиты и микрозаймы.</div>
+        </div>
+        <div class="s6right"><div class="s6bar"><div class="s6bar-fill" id="ccb4"></div></div><div class="s6pct" id="ccl4">40% срок</div></div>
+      </div>
+      <div class="s6item">
+        <div class="s6num">05</div>
+        <div class="s6body">
+          <div class="s6name-row"><span class="s6ico">📅</span><span class="s6name">Среднесрочные</span><span class="tag tg" style="margin-left:8px;font-size:8px">1 – 3 года</span></div>
+          <div class="s6desc">Срок от 1 до 3 лет — потребительские и автокредиты. <b style="color:var(--g)">Умеренная ставка</b> и сбалансированный ежемесячный платёж. Оптимально для большинства задач.</div>
+        </div>
+        <div class="s6right"><div class="s6bar"><div class="s6bar-fill" id="ccb5"></div></div><div class="s6pct" id="ccl5">62% срок</div></div>
+      </div>
+      <div class="s6item">
+        <div class="s6num">06</div>
+        <div class="s6body">
+          <div class="s6name-row"><span class="s6ico">🏗️</span><span class="s6name">Долгосрочные</span><span class="tag tt" style="margin-left:8px;font-size:8px">от 3 лет</span></div>
+          <div class="s6desc">От 3 лет. Ипотека (до 30 лет), автокредит 5–7 лет. <b style="color:var(--teal)">Малый ежемесячный платёж</b>, но итоговая переплата в 2–3 раза больше тела долга.</div>
+        </div>
+        <div class="s6right"><div class="s6bar"><div class="s6bar-fill" id="ccb6"></div></div><div class="s6pct" id="ccl6">95% срок</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S7 КРЕДИТНЫЙ КАЛЬКУЛЯТОР -->
+<div class="slide hidden" id="s7">
+  <div style="padding:40px 60px 0"><div class="ey fi">ЕГЭ №16 · Кредиты</div><div class="sh fi d1">Интерактивный кредитный калькулятор</div></div>
+  <div style="padding:10px 60px 42px;flex:1;min-height:0;display:flex;flex-direction:column">
+    <div class="s7w">
+      <div class="cp fi d1">
+        <div class="cpt">Параметры кредита</div>
+        <div class="sg"><div class="sh2"><span class="sn">Сумма P (рублей)</span><span class="sv" id="vP">300 000</span></div><input type="range" id="slP" min="50000" max="2000000" step="10000" value="300000" oninput="calcC()"></div>
+        <div class="sg"><div class="sh2"><span class="sn">Годовая ставка %</span><span class="sv" id="vR">12%</span></div><input type="range" id="slR" min="1" max="30" step="0.5" value="12" oninput="calcC()"></div>
+        <div class="sg"><div class="sh2"><span class="sn">Срок (месяцев)</span><span class="sv" id="vN">36</span></div><input type="range" id="slN" min="6" max="360" step="6" value="36" oninput="calcC()"></div>
+        <div style="height:1px;background:rgba(255,255,255,.06)"></div>
+        <div style="font-size:9px;color:var(--txd);font-weight:300;line-height:1.8;font-family:'JetBrains Mono',monospace">
+          S(k+1) = S(k)·(1+i) − A<br>
+          A = P·i·(1+i)ⁿ / ((1+i)ⁿ−1)<br>
+          <span style="color:var(--g)">i = годовая ставка / 1200</span>
+        </div>
+        <div style="height:1px;background:rgba(255,255,255,.06)"></div>
+        <div style="font-size:9px;color:var(--txd);font-weight:300;line-height:1.7">
+          <b style="color:var(--tx)">Дифференцированный:</b><br>
+          D = P/n (тело долга)<br>
+          A(k) = D + i·(P − D·(k−1))
+        </div>
+      </div>
+      <div class="chp fi d2">
+        <canvas id="s7c"></canvas>
+        <div class="cl7">
+          <div class="li"><div class="ld" style="background:var(--blue)"></div><span style="font-size:9px;color:var(--txm)">Остаток долга</span></div>
+          <div class="li"><div class="ld" style="background:var(--red)"></div><span style="font-size:9px;color:var(--txm)">Проценты/мес.</span></div>
+          <div class="li"><div class="ld" style="background:var(--green)"></div><span style="font-size:9px;color:var(--txm)">Тело долга/мес.</span></div>
+        </div>
+      </div>
+      <div class="mp fi d3">
+        <div class="mt"><div class="ml">Ежемес. платёж</div><div class="mv" id="mA">—</div><div class="msub">аннуитетный</div></div>
+        <div class="mt"><div class="ml">Итого выплат</div><div class="mv" id="mT" style="color:var(--tx);font-size:15px">—</div></div>
+        <div class="mt"><div class="ml">Переплата</div><div class="mv" id="mO" style="color:var(--red);font-size:15px">—</div><div class="msub" id="mOpct"></div></div>
+        <div style="height:1px;background:rgba(255,255,255,.06)"></div>
+        <div class="pw"><canvas id="pc" width="90" height="90"></canvas><div class="pc2"><div class="pcp" id="ppct">—%</div><div class="pcs">долг</div></div></div>
+        <div style="display:flex;gap:8px;font-size:9px">
+          <div style="display:flex;align-items:center;gap:4px"><div style="width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0"></div><span style="color:var(--txm)">Тело</span></div>
+          <div style="display:flex;align-items:center;gap:4px"><div style="width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0"></div><span style="color:var(--txm)">Проценты</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S8 ВКЛАДЫ -->
+<div class="slide hidden" id="s8">
+  <div style="padding:40px 60px 0"><div class="ey fi">ЕГЭ №16 · Вклады</div><div class="sh fi d1">Интерактивный калькулятор вкладов</div></div>
+  <div style="padding:10px 60px 42px;flex:1;min-height:0;display:flex;flex-direction:column">
+    <div class="s8w">
+      <div class="cp fi d1">
+        <div class="cpt">Параметры вклада</div>
+        <div class="sg"><div class="sh2"><span class="sn">Начальная сумма P</span><span class="sv" id="dP">100 000</span></div><input type="range" id="dslP" min="10000" max="1000000" step="5000" value="100000" oninput="calcD()"></div>
+        <div class="sg"><div class="sh2"><span class="sn">Годовая ставка %</span><span class="sv" id="dR">8%</span></div><input type="range" id="dslR" min="1" max="25" step="0.5" value="8" oninput="calcD()"></div>
+        <div class="sg"><div class="sh2"><span class="sn">Пополнение/мес. р.</span><span class="sv" id="dA">5 000</span></div><input type="range" id="dslA" min="0" max="50000" step="500" value="5000" oninput="calcD()"></div>
+        <div class="sg"><div class="sh2"><span class="sn">Срок (месяцев)</span><span class="sv" id="dN">24</span></div><input type="range" id="dslN" min="3" max="120" step="3" value="24" oninput="calcD()"></div>
+        <div style="height:1px;background:rgba(255,255,255,.06)"></div>
+        <div style="font-size:9px;color:var(--txd);font-family:'JetBrains Mono',monospace;line-height:1.8">
+          Прост.: S=P(1+i·n)<br>
+          Слож.: S=P(1+i)ⁿ<br>
+          <span style="color:var(--g)">+Попол.: +A·((1+i)ⁿ−1)/i</span>
+        </div>
+      </div>
+      <div class="chp fi d2"><canvas id="s8c"></canvas></div>
+      <div class="scc fi d3">
+        <div style="font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--g);margin-bottom:4px">Итог через <span id="dnlbl">24</span> мес.</div>
+        <div class="scard"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="scn" style="color:var(--txd)">Без % (хранение)</div><span class="tag" style="background:rgba(107,100,88,.1);color:var(--txd);border-color:rgba(107,100,88,.2)">базис</span></div><div class="sca" style="color:var(--txm)" id="scpl">—</div><div class="scg" style="color:var(--txd)" id="scplg">0%</div><div class="scd">Нет роста — только накопление взносов</div></div>
+        <div class="scard"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="scn" style="color:var(--teal)">Сложные % без попол.</div><span class="tag tt">капит.</span></div><div class="sca" style="color:var(--teal)" id="scco">—</div><div class="scg" style="color:var(--teal)" id="sccog">+0%</div><div class="scd">Только начальный вклад с капитализацией</div></div>
+        <div class="scard"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="scn" style="color:var(--g)">Сложные % + пополнения</div><span class="tag tg">максимум</span></div><div class="sca" style="color:var(--g)" id="scfu">—</div><div class="scg" style="color:var(--g)" id="scfug">+0%</div><div class="scd">Максимум: капитализация + ежемесячные пополнения</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S9 АРБИТРАЖ -->
+<div class="slide hidden" id="s9">
+  <div class="s9hdr"><div class="ey fi">Глава 4 — Арбитраж</div><div class="sh fi d1">Арбитраж в финансах</div></div>
+  <div class="s9top">
+    <div class="s9def fi d1">
+      <div class="s9def-title">Механика арбитража</div>
+      <div class="s9def-txt">Один актив торгуется на <b>двух площадках</b> по разным ценам. Стратегия: купить дешевле на бирже А, продать дороже на бирже Б. <b>Прибыль без рыночного риска</b>.</div>
+      <div class="s9risks">
+        <div class="rk"><b>⏱ Время</b><span>Задержка при исполнении меняет цену</span></div>
+        <div class="rk"><b>💸 Комиссии</b><span>Тарифы на биржах съедают прибыль</span></div>
+      </div>
+      <div style="font-size:11px;color:var(--txm);font-weight:300;line-height:1.6;margin-top:4px">
+        <b style="color:var(--teal)">В праве:</b> арбитраж = третейский суд. Исполнение решений гарантирует <b>Нью-Йоркская конвенция 1958 г.</b>
+      </div>
+    </div>
+    <div class="s9ex buy fir d1">
+      <div class="s9ex-label buy">📈 Биржа А — покупка (BUY)</div>
+      <div class="s9ex-price buy" id="apA">98.30</div>
+      <div class="s9ex-change" style="color:var(--green)" id="achA">▲ +0.12</div>
+      <div class="s9ex-meta" id="amA">обновляется...</div>
+    </div>
+    <div class="s9ex sell fir d2">
+      <div class="s9ex-label sell">📉 Биржа Б — продажа (SELL)</div>
+      <div class="s9ex-price sell" id="apB">101.75</div>
+      <div class="s9ex-change" style="color:var(--red)" id="achB">▼ −0.08</div>
+      <div class="s9ex-meta" id="amB">обновляется...</div>
+    </div>
+  </div>
+  <div class="s9charts">
+    <div class="s9chart-box fi d2">
+      <canvas id="arbcvsA"></canvas>
+      <div class="s9chart-label buy">Биржа А — цена покупки</div>
+    </div>
+    <div class="s9chart-box fi d3">
+      <canvas id="arbcvsB"></canvas>
+      <div class="s9chart-label sell">Биржа Б — цена продажи</div>
+    </div>
+  </div>
+  <div class="s9spread fi d4">
+    <div class="s9spr-val">
+      <div class="s9spr-lbl">Спред (прибыль/ед.)</div>
+      <div class="s9spr-num" id="aprf">+3.45</div>
+      <div class="s9spr-pct" id="apct">≈ 3.51% от цены</div>
+    </div>
+    <canvas id="arbcvs" height="46"></canvas>
+    <div style="text-align:right">
+      <div style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--txd);margin-bottom:4px">Зелёная зона</div>
+      <div style="font-size:11px;color:var(--txm);font-weight:300">арбитражная возможность</div>
+    </div>
+  </div>
+</div>
+
+<!-- S10 ЗАКЛЮЧЕНИЕ -->
+<div class="slide hidden" id="s10">
+  <canvas id="s10cvs"></canvas>
+  <div class="s10i">
+    <div style="font-size:9px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:var(--g);opacity:0;transition:all .7s .1s" class="s10f">Заключение</div>
+    <div class="s10t">Что мы узнали?</div>
+    <div class="s10r">
+      <div class="s10ri"><div class="s10rl">История</div><div class="s10rx">С 1772 до XXI века: от арифметики до финансового менеджмента</div></div>
+      <div class="s10ri"><div class="s10rl">Проценты</div><div class="s10rx">Простые (линейно) и сложные (экспоненциально)</div></div>
+      <div class="s10ri"><div class="s10rl">Кредиты</div><div class="s10rx">Аннуитет, дифференцированный, формулы ЕГЭ</div></div>
+      <div class="s10ri"><div class="s10rl">Вклады</div><div class="s10rx">Капитализация, пополнения, снятия</div></div>
+      <div class="s10ri"><div class="s10rl">Арбитраж</div><div class="s10rx">Разница цен — основа безрисковой прибыли</div></div>
+    </div>
+    <div class="s10a">
+      <div class="s10ai">Шевченко Илья</div>
+      <div class="s10ai">Гнедов Степан</div>
+    </div>
+    <div style="font-size:11px;color:var(--txd);font-weight:300">9Б класс · Финансовая математика · ЕГЭ №16</div>
+  </div>
+</div>
+
+</div></div><!-- /cube /scene -->
+
+<!-- NAV -->
+<div id="nav" style="display:none">
+  <button class="narr" onclick="nav(-1)">←</button>
+  <div id="dots"></div>
+  <div id="ctr">01/10</div>
+  <button class="narr" onclick="nav(1)">→</button>
+  <button class="nmenu" onclick="goMenu()">меню</button>
+</div>
+
+<script>
+const TOTAL=10;
+let cur=0,busy=false;
+let arbIv=null,arbH=[],arbPA2=98.3;
+let raf1=null,raf10=null,rafSt=null;
+
+// ─── DOTS ───
+function buildDots(){
+  const c=document.getElementById('dots');c.innerHTML='';
+  for(let i=0;i<TOTAL;i++){
+    const d=document.createElement('div');d.className='dot'+(i===0?' on':'');
+    d.onclick=()=>goTo(i);c.appendChild(d);
+  }
+}
+function updUI(){
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===cur));
+  document.getElementById('ctr').textContent=String(cur+1).padStart(2,'0')+'/'+String(TOTAL).padStart(2,'0');
+  document.getElementById('pfill').style.width=((cur+1)/TOTAL*100)+'%';
+}
+
+// ─── 3D CUBE NAVIGATE ───
+function nav(dir){const n=cur+dir;if(n<0||n>=TOTAL||busy)return;goTo(n,dir);}
+function goTo(idx,dir){
+  if(idx===cur||busy)return;
+  if(dir===undefined)dir=idx>cur?1:-1;
+  busy=true;clrIv();
+  const fr=document.getElementById('s'+(cur+1));
+  const to=document.getElementById('s'+(idx+1));
+  fr.classList.remove('on');
+  to.classList.remove('hidden');
+  to.style.cssText='opacity:.05;transform:perspective(1400px) rotateY('+(dir>0?'90':'-90')+'deg) translateZ(-300px);transition:none';
+  requestAnimationFrame(()=>{
+    fr.style.cssText='transition:transform .65s cubic-bezier(.55,0,.45,1),opacity .65s;transform:perspective(1400px) rotateY('+(dir>0?'-90':'90')+'deg) translateZ(-300px);opacity:.05';
+    setTimeout(()=>{
+      to.style.cssText='transition:transform .65s cubic-bezier(.55,0,.45,1),opacity .65s;transform:perspective(1400px) rotateY(0deg) translateZ(0);opacity:1';
+    },80);
+    setTimeout(()=>{
+      fr.classList.add('hidden');fr.removeAttribute('style');
+      to.removeAttribute('style');
+      cur=idx;updUI();busy=false;onEnter(idx);
+    },750);
+  });
+}
+function clrIv(){if(arbIv){clearInterval(arbIv);arbIv=null;}if(typeof stopSlideAnims==='function')stopSlideAnims();}
+
+// ─── ENTER ─── (defined later after new anim functions)
+
+// ─── START ───
+function beginPres(){
+  const sc=document.getElementById('start');
+  sc.style.transition='opacity .6s';sc.style.opacity='0';
+  setTimeout(()=>{
+    sc.style.display='none';
+    if(rafSt){cancelAnimationFrame(rafSt);rafSt=null;}
+    document.getElementById('nav').style.display='flex';
+    buildDots();updUI();
+    const el=document.getElementById('s1');
+    el.classList.remove('hidden');el.style.opacity='1';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+    onEnter(0);
+  },600);
+}
+function goMenu(){
+  clrIv();
+  const sc=document.getElementById('start');
+  sc.style.display='flex';sc.style.opacity='0';sc.style.transition='opacity .4s';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sc.style.opacity='1'));
+  initStart();
+}
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('start').style.display!=='none'&&document.getElementById('start').style.display!=='')return;
+  if(e.key==='ArrowRight'||e.key===' ')nav(1);
+  if(e.key==='ArrowLeft')nav(-1);
+  if(e.key==='Escape')goMenu();
+});
+
+// ─── S1 CANVAS ───
+function initS1(){
+  const cv=document.getElementById('s1cvs');if(!cv)return;
+  cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const fmls=['S(n) = P·(1+i)ⁿ','A = P·i·(1+i)ⁿ/((1+i)ⁿ−1)','S(n) = P·(1+i·n)','i = p/1200','PV = FV/(1+i)ⁿ','D = P/n','переплата = n·A − P'];
+  const fs=fmls.map((t,i)=>({t,x:Math.random()*W*.7+W*.1,y:H+i*140+Math.random()*100,vy:-(0.22+Math.random()*.45),a:0,ma:.18+Math.random()*.15}));
+  const pts=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,r:1+Math.random()*2.5,a:.08+Math.random()*.5}));
+  const gp=[];for(let x=0;x<W;x+=55)for(let y=0;y<H;y+=55)gp.push({x,y,a:Math.random()*.35,da:(Math.random()-.5)*.012});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(245,197,24,0.04)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=55){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=55){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    gp.forEach(g=>{g.a+=g.da;if(g.a<.02||g.a>.4)g.da*=-1;ctx.beginPath();ctx.arc(g.x,g.y,1.3,0,Math.PI*2);ctx.fillStyle=`rgba(245,197,24,${g.a})`;ctx.fill();});
+    pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(245,197,24,${p.a})`;ctx.fill();});
+    ctx.font='13px JetBrains Mono,monospace';
+    fs.forEach(f=>{f.y+=f.vy;if(f.y<-30){f.y=H+60;f.x=Math.random()*W*.7+W*.1;}const pr=1-(f.y/H);f.a=Math.min(f.ma,pr*3)*Math.min(1,(H-f.y-60)/100);ctx.fillStyle=`rgba(245,197,24,${Math.max(0,f.a)})`;ctx.fillText(f.t,f.x,f.y);});
+    raf1=requestAnimationFrame(draw);
+  }
+  if(raf1)cancelAnimationFrame(raf1);draw();
+}
+
+// ─── START CANVAS ───
+function initStart(){
+  const cv=document.getElementById('startcvs');if(!cv)return;
+  cv.width=window.innerWidth;cv.height=window.innerHeight;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const stars=Array.from({length:160},()=>({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*1.8,a:Math.random(),da:(Math.random()-.5)*.015}));
+  const rings=[{r:180,sp:.0004,ph:0},{r:310,sp:-.00025,ph:1.2},{r:440,sp:.00018,ph:2.5}];
+  function draw(){
+    ctx.clearRect(0,0,W,H);const cx=W/2,cy=H/2;
+    rings.forEach(r=>{r.ph+=r.sp*16;ctx.save();ctx.translate(cx,cy);ctx.rotate(r.ph);ctx.strokeStyle='rgba(245,197,24,0.07)';ctx.lineWidth=1;ctx.setLineDash([3,22]);ctx.beginPath();ctx.arc(0,0,r.r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(r.r,0,3.5,0,Math.PI*2);ctx.fillStyle='rgba(245,197,24,0.5)';ctx.fill();ctx.restore();});
+    stars.forEach(s=>{s.a+=s.da;if(s.a<.05||s.a>1)s.da*=-1;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(245,197,24,${s.a*.35})`;ctx.fill();});
+    rafSt=requestAnimationFrame(draw);
+  }
+  if(rafSt)cancelAnimationFrame(rafSt);draw();
+}
+initStart();
+
+// ─── S4 CHART ───
+let s4yrs=10;
+function initS4(){drawS4(s4yrs);}
+function upS4(v){s4yrs=parseInt(v);document.getElementById('s4sv').textContent=v;drawS4(s4yrs);}
+function drawS4(yrs){
+  const cv=document.getElementById('s4cvs');if(!cv)return;
+  const par=cv.parentElement;cv.width=par.offsetWidth;cv.height=par.offsetHeight;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,P=100000,i=0.1;
+  const pad={t:28,r:18,b:72,l:64};const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  const sim=Array.from({length:yrs+1},(_,n)=>P*(1+i*n));
+  const cpd=Array.from({length:yrs+1},(_,n)=>P*Math.pow(1+i,n));
+  const maxV=Math.max(...cpd);
+  const sx=n=>pad.l+(n/yrs)*iW,sy=v=>pad.t+iH-(v/maxV)*iH;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
+  for(let k=0;k<=4;k++){const y=pad.t+(k/4)*iH;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();const v=maxV*(1-k/4);ctx.fillStyle='rgba(138,128,112,0.55)';ctx.font='10px JetBrains Mono,monospace';ctx.textAlign='right';ctx.fillText((v/1000).toFixed(0)+'k',pad.l-5,y+4);}
+  ctx.textAlign='center';ctx.fillStyle='rgba(138,128,112,0.55)';ctx.font='10px JetBrains Mono,monospace';
+  for(let n=0;n<=yrs;n+=Math.max(1,Math.floor(yrs/6)))ctx.fillText(n+'г',sx(n),H-pad.b+16);
+  // area simple
+  ctx.beginPath();ctx.moveTo(sx(0),sy(sim[0]));sim.forEach((v,n)=>ctx.lineTo(sx(n),sy(v)));ctx.lineTo(sx(yrs),pad.t+iH);ctx.lineTo(pad.l,pad.t+iH);ctx.closePath();
+  const gs=ctx.createLinearGradient(0,pad.t,0,pad.t+iH);gs.addColorStop(0,'rgba(61,220,190,.22)');gs.addColorStop(1,'rgba(61,220,190,0)');ctx.fillStyle=gs;ctx.fill();
+  ctx.beginPath();sim.forEach((v,n)=>n===0?ctx.moveTo(sx(n),sy(v)):ctx.lineTo(sx(n),sy(v)));ctx.strokeStyle='#3DDCBE';ctx.lineWidth=2.5;ctx.stroke();
+  // area compound
+  ctx.beginPath();ctx.moveTo(sx(0),sy(cpd[0]));cpd.forEach((v,n)=>ctx.lineTo(sx(n),sy(v)));ctx.lineTo(sx(yrs),pad.t+iH);ctx.lineTo(pad.l,pad.t+iH);ctx.closePath();
+  const gc=ctx.createLinearGradient(0,pad.t,0,pad.t+iH);gc.addColorStop(0,'rgba(245,197,24,.3)');gc.addColorStop(1,'rgba(245,197,24,0)');ctx.fillStyle=gc;ctx.fill();
+  ctx.beginPath();cpd.forEach((v,n)=>n===0?ctx.moveTo(sx(n),sy(v)):ctx.lineTo(sx(n),sy(v)));ctx.strokeStyle='#F5C518';ctx.lineWidth=2.5;ctx.stroke();
+  // labels
+  ctx.fillStyle='#3DDCBE';ctx.font='bold 10px JetBrains Mono,monospace';ctx.textAlign='left';ctx.fillText((sim[yrs]/1000).toFixed(1)+'k',sx(yrs)+6,sy(sim[yrs])+4);
+  ctx.fillStyle='#F5C518';ctx.fillText((cpd[yrs]/1000).toFixed(1)+'k',sx(yrs)+6,sy(cpd[yrs])+4);
+  document.getElementById('s4yd').textContent=`P=100 000р · ${yrs}лет · Прост.=${(sim[yrs]/1000).toFixed(1)}k · Слож.=${(cpd[yrs]/1000).toFixed(1)}k`;
+}
+
+// ─── S6 BARS ───
+function animBars(){
+  [78,55,88,40,62,95].forEach((w,i)=>{const el=document.getElementById('ccb'+(i+1));if(!el)return;setTimeout(()=>el.style.width=w+'%',200+i*100);});
+}
+
+// ─── S7 CREDIT CALC ───
+function calcC(){
+  const P=+document.getElementById('slP').value,r=+document.getElementById('slR').value,n=+document.getElementById('slN').value,i=r/1200;
+  const A=P*i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1),total=A*n,over=total-P,pct=over/P*100;
+  const fmt=v=>Math.round(v).toLocaleString('ru');
+  document.getElementById('vP').textContent=fmt(P)+'р';
+  document.getElementById('vR').textContent=r+'%';
+  document.getElementById('vN').textContent=n;
+  document.getElementById('mA').textContent=fmt(A)+'р';
+  document.getElementById('mT').textContent=fmt(total)+'р';
+  document.getElementById('mO').textContent=fmt(over)+'р';
+  document.getElementById('mOpct').textContent='+'+pct.toFixed(1)+'% от суммы';
+  document.getElementById('ppct').textContent=(P/total*100).toFixed(0)+'%';
+  let debt=P;const debts=[P],ints=[],prs=[];
+  for(let k=0;k<n;k++){const ip=debt*i,pr=A-ip;ints.push(ip);prs.push(pr);debt=Math.max(0,debt-pr);debts.push(debt);}
+  drawCChart(debts,ints,prs,A,P);drawPie(P,over);
+}
+function drawCChart(debts,ints,prs,A,P){
+  const cv=document.getElementById('s7c');if(!cv)return;
+  const par=cv.parentElement;cv.width=par.offsetWidth;cv.height=par.offsetHeight;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,n=ints.length;
+  const pad={t:18,r:16,b:26,l:56};const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
+  for(let k=0;k<=4;k++){const y=pad.t+(k/4)*iH;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillStyle='rgba(138,128,112,0.45)';ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='right';ctx.fillText((debts[0]*(1-k/4)/1000).toFixed(0)+'k',pad.l-4,y+3);}
+  const sx=k=>pad.l+(k/n)*iW,sy=v=>pad.t+iH-(v/debts[0])*iH*.5;
+  const bw=Math.max(1,iW/n*.65);
+  for(let k=0;k<n;k++){
+    const x=sx(k),bot=pad.t+iH;
+    const ph=prs[k]/A*(iH*.4),ih=ints[k]/A*(iH*.4);
+    ctx.fillStyle='rgba(61,220,132,0.7)';ctx.fillRect(x-bw/2,bot-ph,bw,ph);
+    ctx.fillStyle='rgba(255,92,92,0.7)';ctx.fillRect(x-bw/2,bot-ph-ih,bw,ih);
+  }
+  ctx.beginPath();debts.forEach((v,k)=>{const y=pad.t+(1-v/debts[0])*iH*.5;k===0?ctx.moveTo(sx(k),y):ctx.lineTo(sx(k),y);});
+  ctx.strokeStyle='#4D9EFF';ctx.lineWidth=2.5;ctx.shadowColor='#4D9EFF';ctx.shadowBlur=7;ctx.stroke();ctx.shadowBlur=0;
+}
+function drawPie(body,interest){
+  const cv=document.getElementById('pc');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,r=W/2-4,cx=W/2,cy=H/2;
+  ctx.clearRect(0,0,W,H);const tot=body+interest,ba=body/tot*Math.PI*2;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+ba);ctx.closePath();ctx.fillStyle='#4D9EFF';ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,-Math.PI/2+ba,Math.PI*2-Math.PI/2);ctx.closePath();ctx.fillStyle='#FF5C5C';ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,r*.54,0,Math.PI*2);ctx.fillStyle='#131620';ctx.fill();
+}
+
+// ─── S8 DEPOSIT CALC ───
+function calcD(){
+  const P=+document.getElementById('dslP').value,r=+document.getElementById('dslR').value;
+  const A=+document.getElementById('dslA').value,n=+document.getElementById('dslN').value,i=r/1200;
+  const fmt=v=>Math.round(v).toLocaleString('ru');
+  document.getElementById('dP').textContent=fmt(P);document.getElementById('dR').textContent=r+'%';
+  document.getElementById('dA').textContent=fmt(A);document.getElementById('dN').textContent=n;document.getElementById('dnlbl').textContent=n;
+  const plain=P+A*n;
+  const comp=P*Math.pow(1+i,n);
+  const full=P*Math.pow(1+i,n)+(A>0&&i>0?A*(Math.pow(1+i,n)-1)/i:A*n);
+  document.getElementById('scpl').textContent=fmt(plain)+'р';
+  document.getElementById('scco').textContent=fmt(comp)+'р';
+  document.getElementById('scfu').textContent=fmt(full)+'р';
+  document.getElementById('sccog').textContent='+'+(((comp-P)/P)*100).toFixed(1)+'% прирост';
+  document.getElementById('scfug').textContent='+'+(((full-plain)/plain)*100).toFixed(1)+'% к базису';
+  drawDChart(P,i,A,n);
+}
+function drawDChart(P,i,A,n){
+  const cv=document.getElementById('s8c');if(!cv)return;
+  const par=cv.parentElement;cv.width=par.offsetWidth;cv.height=par.offsetHeight;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const pad={t:22,r:34,b:28,l:64};const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  const pl=[],co=[],fu=[];
+  for(let k=0;k<=n;k++){
+    pl.push(P+A*k);
+    co.push(P*Math.pow(1+i,k));
+    fu.push(P*Math.pow(1+i,k)+(A>0&&i>0&&k>0?A*(Math.pow(1+i,k)-1)/i:A*k));
+  }
+  const maxV=Math.max(...fu,...co,...pl),minV=Math.min(...pl);
+  const sx=k=>pad.l+(k/n)*iW,sy=v=>pad.t+iH-((v-minV)/(maxV-minV))*iH;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
+  for(let k=0;k<=4;k++){const y=pad.t+(k/4)*iH;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();const v=maxV-(maxV-minV)*(k/4);ctx.fillStyle='rgba(138,128,112,0.5)';ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='right';ctx.fillText((v/1000).toFixed(0)+'k',pad.l-4,y+3);}
+  [[pl,'rgba(107,100,88,1)',false],[co,'rgba(61,220,190,1)',false],[fu,'rgba(245,197,24,1)',true]].forEach(([data,col,glow])=>{
+    const g=ctx.createLinearGradient(0,pad.t,0,pad.t+iH);g.addColorStop(0,col.replace(',1)',',.22)'));g.addColorStop(1,col.replace(',1)',',.0)'));
+    ctx.beginPath();data.forEach((v,k)=>k===0?ctx.moveTo(sx(k),sy(v)):ctx.lineTo(sx(k),sy(v)));ctx.lineTo(sx(n),pad.t+iH);ctx.lineTo(pad.l,pad.t+iH);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+    ctx.beginPath();data.forEach((v,k)=>k===0?ctx.moveTo(sx(k),sy(v)):ctx.lineTo(sx(k),sy(v)));ctx.strokeStyle=col;ctx.lineWidth=2.5;if(glow){ctx.shadowColor=col;ctx.shadowBlur=10;}ctx.stroke();ctx.shadowBlur=0;
+    const lv=data[data.length-1];ctx.fillStyle=col;ctx.font='bold 9px JetBrains Mono,monospace';ctx.textAlign='left';ctx.fillText((lv/1000).toFixed(1)+'k',sx(n)+3,sy(lv)+4);
+  });
+  // legend
+  [[pl,'rgba(107,100,88,1)','Без %'],[co,'rgba(61,220,190,1)','Сложные %'],[fu,'rgba(245,197,24,1)','+Пополнение']].forEach(([_,c,l],k)=>{
+    ctx.beginPath();ctx.arc(pad.l+8,pad.t+12+k*15,3.5,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();
+    ctx.fillStyle='rgba(138,128,112,0.8)';ctx.font='9px Unbounded,sans-serif';ctx.textAlign='left';ctx.fillText(l,pad.l+16,pad.t+16+k*15);
+  });
+}
+
+// ─── S9 ARB ───
+const ARB_LEN=60;
+let arbHA=[],arbHB=[];
+function startArb(){
+  arbPA2=95+Math.random()*7;
+  arbHA=Array.from({length:ARB_LEN},(_,k)=>arbPA2+(Math.random()-.5)*3);
+  arbHB=arbHA.map(v=>v+2.1+Math.random()*3.8);
+  arbH=arbHB.map((b,i)=>b-arbHA[i]);
+  updArb();arbIv=setInterval(updArb,700);
+}
+function updArb(){
+  arbPA2+=(Math.random()-.5)*0.9;arbPA2=Math.max(90,Math.min(112,arbPA2));
+  const sp=2.1+Math.random()*3.8,pB=arbPA2+sp;
+  const prevA=arbHA[arbHA.length-1]||arbPA2;
+  const prevB=arbHB[arbHB.length-1]||pB;
+  const newA=prevA+(Math.random()-.5)*0.6; const newB=newA+sp;
+  arbHA.push(newA);if(arbHA.length>ARB_LEN)arbHA.shift();
+  arbHB.push(newB);if(arbHB.length>ARB_LEN)arbHB.shift();
+  arbH.push(sp);if(arbH.length>ARB_LEN)arbH.shift();
+
+  const pa=document.getElementById('apA'),pb=document.getElementById('apB'),pp=document.getElementById('aprf'),pt=document.getElementById('apct');
+  if(!pa)return;
+  const changeA=(newA-(arbHA[arbHA.length-2]||newA));
+  const changeB=(newB-(arbHB[arbHB.length-2]||newB));
+  pa.textContent=newA.toFixed(2);pb.textContent=newB.toFixed(2);
+  pp.textContent='+'+sp.toFixed(2);pt.textContent='≈'+(sp/newA*100).toFixed(2)+'% от цены';
+  const chAel=document.getElementById('achA'),chBel=document.getElementById('achB');
+  if(chAel)chAel.textContent=(changeA>=0?'▲ +':'▼ ')+changeA.toFixed(2);
+  if(chBel)chBel.textContent=(changeB>=0?'▲ +':'▼ ')+changeB.toFixed(2);
+  const now=new Date(),t=`${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  document.getElementById('amA').textContent=`BUY @ ${newA.toFixed(2)} · ${t}`;
+  document.getElementById('amB').textContent=`SELL @ ${newB.toFixed(2)} · ${t}`;
+  drawArbChartA();drawArbChartB();drawArbC();
+}
+function drawPriceLine(cvId,data,color,glowColor){
+  const cv=document.getElementById(cvId);if(!cv)return;
+  const par=cv.parentElement;cv.width=par.offsetWidth;cv.height=par.offsetHeight;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,n=data.length;
+  if(n<2)return;
+  const pad={t:20,r:14,b:24,l:54};
+  const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  const minV=Math.min(...data)-0.3,maxV=Math.max(...data)+0.3;
+  const sx=k=>pad.l+(k/(n-1))*iW,sy=v=>pad.t+iH-((v-minV)/(maxV-minV))*iH;
+  ctx.clearRect(0,0,W,H);
+  // Grid
+  for(let k=0;k<=3;k++){
+    const y=pad.t+(k/3)*iH;
+    ctx.strokeStyle='rgba(255,255,255,.04)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+    const v=maxV-(maxV-minV)*(k/3);
+    ctx.fillStyle='rgba(138,128,112,.5)';ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='right';
+    ctx.fillText(v.toFixed(1),pad.l-3,y+3);
+  }
+  // Area fill
+  ctx.beginPath();ctx.moveTo(sx(0),pad.t+iH);
+  data.forEach((v,k)=>ctx.lineTo(sx(k),sy(v)));
+  ctx.lineTo(sx(n-1),pad.t+iH);ctx.closePath();
+  const g=ctx.createLinearGradient(0,pad.t,0,pad.t+iH);
+  g.addColorStop(0,color.replace('1)','0.2)'));g.addColorStop(1,color.replace('1)','0)'));
+  ctx.fillStyle=g;ctx.fill();
+  // Line
+  ctx.beginPath();data.forEach((v,k)=>k===0?ctx.moveTo(sx(k),sy(v)):ctx.lineTo(sx(k),sy(v)));
+  ctx.strokeStyle=color;ctx.lineWidth=2.2;
+  ctx.shadowColor=glowColor;ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
+  // Last dot
+  const lv=data[n-1];
+  ctx.beginPath();ctx.arc(sx(n-1),sy(lv),4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+  ctx.fillStyle=color;ctx.font='bold 10px JetBrains Mono,monospace';ctx.textAlign='left';
+  ctx.fillText(lv.toFixed(2),sx(n-1)+7,sy(lv)+4);
+}
+function drawArbChartA(){drawPriceLine('arbcvsA',arbHA,'rgba(61,220,132,1)','#3DDC84');}
+function drawArbChartB(){drawPriceLine('arbcvsB',arbHB,'rgba(255,92,92,1)','#FF5C5C');}
+function drawArbC(){
+  const cv=document.getElementById('arbcvs');if(!cv)return;
+  const par=cv.parentElement;cv.width=par.offsetWidth;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,data=arbH;
+  if(!data.length)return;
+  const minS=Math.max(0,Math.min(...data)-.2),maxS=Math.max(...data)+.2;
+  const sx=k=>k/(ARB_LEN-1)*W,sy=v=>H-((v-minS)/(maxS-minS))*(H-4)-2;
+  ctx.clearRect(0,0,W,H);
+  ctx.beginPath();ctx.moveTo(sx(0),H);data.forEach((v,k)=>ctx.lineTo(sx(k),sy(v)));ctx.lineTo(sx(data.length-1),H);ctx.closePath();
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(61,220,132,.35)');g.addColorStop(1,'rgba(61,220,132,0)');ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();data.forEach((v,k)=>k===0?ctx.moveTo(sx(k),sy(v)):ctx.lineTo(sx(k),sy(v)));
+  ctx.strokeStyle='#3DDC84';ctx.lineWidth=2;ctx.shadowColor='#3DDC84';ctx.shadowBlur=5;ctx.stroke();ctx.shadowBlur=0;
+  const lv=data[data.length-1];
+  ctx.beginPath();ctx.arc(sx(data.length-1),sy(lv),3.5,0,Math.PI*2);ctx.fillStyle='#3DDC84';ctx.fill();
+}
+
+// ─── S10 CONFETTI ───
+function initS10(){
+  const cv=document.getElementById('s10cvs');if(!cv)return;
+  cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const ps=Array.from({length:120},()=>({x:Math.random()*W,y:-20-Math.random()*300,vx:(Math.random()-.5)*2.5,vy:1.8+Math.random()*2.5,w:5+Math.random()*10,h:8+Math.random()*14,ang:Math.random()*Math.PI*2,va:(Math.random()-.5)*.1,hue:Math.random()*360,a:.5+Math.random()*.5}));
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.ang+=p.va;if(p.y>H+20){p.y=-20;p.x=Math.random()*W;}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);ctx.globalAlpha=p.a;ctx.fillStyle=`hsl(${p.hue},80%,65%)`;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});
+    raf10=requestAnimationFrame(draw);
+  }
+  if(raf10)cancelAnimationFrame(raf10);draw();
+  document.querySelectorAll('.s10f').forEach((el,i)=>setTimeout(()=>{el.style.opacity='1';el.style.transform='none';},100+i*150));
+}
+
+// init calcs
+calcC();calcD();
+
+// ─── 3D GOLD BAR (realistic ingot) ───
+let gbRaf=null,gbAngle=0;
+function initGoldBar(){
+  const cv=document.getElementById('goldbarcvs');
+  if(!cv)return;
+  const wrap=cv.parentElement;
+  const W=wrap.offsetWidth||280, H=wrap.offsetHeight||150;
+  cv.width=W; cv.height=H;
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d');
+  gbAngle=0;
+
+  // Gold palette
+  const G={
+    topHL:'#FFF0A0',    // top highlight
+    topMid:'#F5C518',   // top main
+    topShad:'#C9912A',  // top shadow
+    frontHL:'#E8A800',  // front highlight
+    frontMid:'#C9912A', // front mid
+    frontShad:'#8A6010',// front shadow
+    rightMid:'#9A6B10', // right face mid
+    rightShad:'#4A3000',// right face shadow
+    bevel:'#FFE566',    // bevel edge
+    bevelD:'#A07810',   // bevel edge dark
+    ambient:'rgba(245,197,24,',
+  };
+
+  function project(x,y,z,ax,ay){
+    // Simple perspective from 3/4 view
+    const cosX=Math.cos(ax), sinX=Math.sin(ax);
+    const cosY=Math.cos(ay), sinY=Math.sin(ay);
+    // rotate Y then X
+    const rx=x*cosY+z*sinY;
+    const ry=y*cosX-(- x*sinY+z*cosY)*sinX;
+    const rz=-y*sinX+(- x*sinY+z*cosY)*cosX;
+    const fov=420, scale=fov/(fov+rz+200);
+    return {x:W/2+rx*scale, y:H*0.52+ry*scale, d:rz};
+  }
+
+  function drawFace(pts, gradient, stroke){
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    ctx.fillStyle=gradient;
+    ctx.fill();
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.6;ctx.stroke();}
+  }
+
+  function makeLinearGrad(p0,p1,stops){
+    const g=ctx.createLinearGradient(p0.x,p0.y,p1.x,p1.y);
+    stops.forEach(([t,c])=>g.addColorStop(t,c));
+    return g;
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    gbAngle+=0.008;
+    const ay=gbAngle;
+    const ax=0.32; // fixed tilt downward so we see top
+
+    // Ingot dimensions (real gold bar is trapezoidal - wider at base)
+    // We model it as a box and add bevel faces
+    const bW=90, bH=28, bD=52; // half-widths
+    const bev=12; // bevel size
+
+    // 8 outer vertices of the main box
+    const v = [
+      [-bW,-bH,-bD],[bW,-bH,-bD],[bW,bH,-bD],[-bW,bH,-bD],
+      [-bW,-bH, bD],[bW,-bH, bD],[bW,bH, bD],[-bW,bH, bD]
+    ].map(([x,y,z])=>project(x,y,z,ax,ay));
+
+    // inner top vertices (recessed, like real gold bar top face)
+    const inset=10;
+    const tv = [
+      [-(bW-inset),-(bH-2),-(bD-inset)],
+      [ (bW-inset),-(bH-2),-(bD-inset)],
+      [ (bW-inset),-(bH-2), (bD-inset)],
+      [-(bW-inset),-(bH-2), (bD-inset)]
+    ].map(([x,y,z])=>project(x,y,z,ax,ay));
+
+    // Determine visibility by dot product with view dir
+    // Front face z=-bD: visible if facing camera
+    // Right face x=+bW: visible if facing right
+    // Top face y=-bH: almost always visible from our angle
+
+    // --- SHADOW ellipse below bar ---
+    const shadowCx=W/2+8, shadowCy=H*0.52+bH*0.7;
+    const shG=ctx.createRadialGradient(shadowCx,shadowCy,0,shadowCx,shadowCy,bW*0.9);
+    shG.addColorStop(0,'rgba(0,0,0,0.45)');
+    shG.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.beginPath();
+    ctx.ellipse(shadowCx,shadowCy,bW*1.1,14,0,0,Math.PI*2);
+    ctx.fillStyle=shG; ctx.fill();
+
+    // --- BACK faces (draw first, painter's algo) ---
+    // Bottom face
+    {
+      const g=makeLinearGrad(v[4],v[6],[
+        [0,G.rightShad],[1,'#2a1a00']
+      ]);
+      drawFace([v[3],v[2],v[6],v[7]],g,'rgba(0,0,0,.3)'); // far side (may be hidden)
+    }
+
+    // LEFT FACE (x=-bW) - darkest
+    {
+      const g=makeLinearGrad(v[0],v[3],[
+        [0,'#4a3000'],[0.5,'#6a4800'],[1,'#3a2000']
+      ]);
+      drawFace([v[0],v[4],v[7],v[3]],g,'rgba(0,0,0,.2)');
+    }
+
+    // BACK face (z=+bD) - rarely visible but include
+    {
+      drawFace([v[4],v[5],v[6],v[7]],'#2a1800','rgba(0,0,0,.2)');
+    }
+
+    // --- FRONT face (z=-bD) ---
+    {
+      const g=makeLinearGrad(v[0],v[2],[
+        [0,G.frontHL],[0.35,G.frontMid],[0.7,G.frontShad],[1,'#5a3800']
+      ]);
+      drawFace([v[0],v[1],v[2],v[3]],g,'rgba(180,120,0,.15)');
+      // Add subtle horizontal specular stripe
+      const sg=ctx.createLinearGradient(v[0].x,v[0].y*.5+v[2].y*.5,v[1].x,v[0].y*.5+v[2].y*.5);
+      sg.addColorStop(0,'rgba(255,240,150,0)');
+      sg.addColorStop(0.3,'rgba(255,240,150,0.12)');
+      sg.addColorStop(0.7,'rgba(255,240,150,0.12)');
+      sg.addColorStop(1,'rgba(255,240,150,0)');
+      ctx.beginPath();ctx.moveTo(v[0].x,v[0].y*.5+v[2].y*.5-4);ctx.lineTo(v[1].x,v[0].y*.5+v[2].y*.5-4);ctx.lineTo(v[1].x,v[0].y*.5+v[2].y*.5+4);ctx.lineTo(v[0].x,v[0].y*.5+v[2].y*.5+4);ctx.closePath();
+      ctx.fillStyle=sg;ctx.fill();
+    }
+
+    // --- RIGHT face (x=+bW) ---
+    {
+      const g=makeLinearGrad(v[1],v[5],[
+        [0,G.rightMid],[0.4,'#7a5010'],[1,G.rightShad]
+      ]);
+      drawFace([v[1],v[5],v[6],v[2]],g,'rgba(0,0,0,.2)');
+    }
+
+    // --- BEVEL edges (chamfer) - front bottom ---
+    {
+      const g=makeLinearGrad(v[3],v[2],[
+        [0,'#4a3000'],[0.5,'#8a6010'],[1,'#6a4808']
+      ]);
+      // Front-bottom chamfer
+      drawFace([v[3],v[2],
+        project(bW-bev,bH+4,-bD-2,ax,ay),
+        project(-bW+bev,bH+4,-bD-2,ax,ay)
+      ],g);
+    }
+    // RIGHT-bottom chamfer
+    {
+      const g=makeLinearGrad(v[2],v[6],[
+        [0,'#7a5010'],[1,'#3a2200']
+      ]);
+      drawFace([v[2],v[6],
+        project(bW+4,bH+4,bD-bev,ax,ay),
+        project(bW+4,bH+4,-bD+bev,ax,ay)
+      ],g);
+    }
+
+    // --- TOP face ---
+    {
+      const g=makeLinearGrad(tv[0],tv[2],[
+        [0,G.topShad],[0.2,G.topMid],[0.5,G.topHL],[0.75,G.topMid],[1,G.topShad]
+      ]);
+      // Outer top face (the bevel rim)
+      drawFace([v[0],v[1],v[5],v[4]],
+        makeLinearGrad(v[0],v[5],[[0,'#B8820A'],[0.5,'#D4A020'],[1,'#9A6808']])
+      ,'rgba(255,220,80,.1)');
+
+      // Inner top face (slightly raised/flat area) 
+      drawFace(tv, g, 'rgba(255,240,100,.08)');
+
+      // Specular highlight on top
+      const cx=(tv[0].x+tv[1].x+tv[2].x+tv[3].x)/4;
+      const cy=(tv[0].y+tv[1].y+tv[2].y+tv[3].y)/4;
+      const hg=ctx.createRadialGradient(cx-10,cy-8,0,cx,cy,60);
+      hg.addColorStop(0,'rgba(255,250,200,0.55)');
+      hg.addColorStop(0.35,'rgba(255,240,150,0.2)');
+      hg.addColorStop(1,'rgba(255,240,150,0)');
+      ctx.beginPath();
+      ctx.moveTo(tv[0].x,tv[0].y);
+      tv.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
+      ctx.closePath();
+      ctx.fillStyle=hg;ctx.fill();
+    }
+
+    // --- Ambient glow around bar ---
+    const cx=W/2, cy=H/2;
+    const ag=ctx.createRadialGradient(cx,cy,0,cx,cy,bW*1.2);
+    ag.addColorStop(0,'rgba(245,197,24,0)');
+    ag.addColorStop(0.7,'rgba(245,197,24,0)');
+    ag.addColorStop(1,'rgba(245,197,24,0.06)');
+    ctx.beginPath();ctx.ellipse(cx,cy,bW*1.3,H*0.45,0,0,Math.PI*2);
+    ctx.fillStyle=ag;ctx.fill();
+
+    gbRaf=requestAnimationFrame(draw);
+  }
+  if(gbRaf)cancelAnimationFrame(gbRaf);
+  draw();
+}
+
+// ─── SLIDE 2 BG PARTICLES ───
+let s2bgRaf=null;
+function initS2Bg(){
+  const cv=document.getElementById('s2bg');if(!cv)return;
+  cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const coins=['₽','$','€','£','¥','%'];
+  const cs=Array.from({length:18},(_,i)=>({
+    sym:coins[i%coins.length],x:Math.random()*W,y:Math.random()*H,
+    size:16+Math.random()*28,a:0.02+Math.random()*.06,da:(Math.random()-.5)*.004,
+    vx:(Math.random()-.5)*.15,vy:(Math.random()-.5)*.15,rot:Math.random()*Math.PI*2,vr:(Math.random()-.5)*.008
+  }));
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    cs.forEach(c=>{
+      c.a+=c.da;if(c.a<.01||c.a>.1)c.da*=-1;
+      c.x+=c.vx;c.y+=c.vy;c.rot+=c.vr;
+      if(c.x<-40)c.x=W+40;if(c.x>W+40)c.x=-40;
+      if(c.y<-40)c.y=H+40;if(c.y>H+40)c.y=-40;
+      ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.rot);
+      ctx.font=`${c.size}px Unbounded,sans-serif`;ctx.fillStyle=`rgba(245,197,24,${c.a})`;
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.sym,0,0);
+      ctx.restore();
+    });
+    s2bgRaf=requestAnimationFrame(draw);
+  }
+  if(s2bgRaf)cancelAnimationFrame(s2bgRaf);draw();
+}
+
+// ─── SLIDE 3 BG ───
+let s3bgRaf=null;
+function initS3Bg(){
+  const cv=document.getElementById('s3bg');if(!cv)return;
+  cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const years=['1772','1804','1877','1912','XXI','∑','P·i','%','Au'];
+  const objs=Array.from({length:12},(_,k)=>({
+    txt:years[k%years.length],x:Math.random()*W,y:Math.random()*H,
+    size:40+Math.random()*80,a:0.015+Math.random()*.04,
+    vx:(Math.random()-.5)*.1,vy:(Math.random()-.5)*.1
+  }));
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    objs.forEach(o=>{
+      o.x+=o.vx;o.y+=o.vy;
+      if(o.x<-100)o.x=W+100;if(o.x>W+100)o.x=-100;
+      if(o.y<-100)o.y=H+100;if(o.y>H+100)o.y=-100;
+      ctx.font=`900 ${o.size}px Unbounded,sans-serif`;
+      ctx.fillStyle=`rgba(245,197,24,${o.a})`;
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(o.txt,o.x,o.y);
+    });
+    s3bgRaf=requestAnimationFrame(draw);
+  }
+  if(s3bgRaf)cancelAnimationFrame(s3bgRaf);draw();
+}
+
+// ─── SLIDE 4 MINI CHARTS ───
+function drawS4Mini(){
+  // Mini 1: linear growth bars
+  const c1=document.getElementById('s4mini1');if(!c1)return;
+  const p1=c1.parentElement;c1.width=p1.offsetWidth;c1.height=p1.offsetHeight;
+  const ctx1=c1.getContext('2d'),W1=c1.width,H1=c1.height;
+  const n=8,vals=Array.from({length:n},(_,i)=>100*(1+0.1*i));
+  const mx=Math.max(...vals);
+  ctx1.clearRect(0,0,W1,H1);
+  vals.forEach((v,i)=>{
+    const bw=(W1/(n*1.6)),x=i*(W1/n)+W1/n*.3,bh=(v/mx)*(H1-4);
+    ctx1.fillStyle=`rgba(61,220,190,${0.25+i/n*.55})`;
+    ctx1.fillRect(x,H1-bh,bw,bh);
+  });
+
+  // Mini 2: exponential growth dots
+  const c2=document.getElementById('s4mini2');if(!c2)return;
+  const p2=c2.parentElement;c2.width=p2.offsetWidth;c2.height=p2.offsetHeight;
+  const ctx2=c2.getContext('2d'),W2=c2.width,H2=c2.height;
+  const vals2=Array.from({length:10},(_,i)=>Math.pow(1.1,i)*100);
+  const mx2=Math.max(...vals2);
+  ctx2.clearRect(0,0,W2,H2);
+  ctx2.beginPath();
+  vals2.forEach((v,i)=>{const x=i/(vals2.length-1)*W2,y=H2-(v/mx2)*(H2-4);i===0?ctx2.moveTo(x,y):ctx2.lineTo(x,y);});
+  ctx2.strokeStyle='rgba(245,197,24,.7)';ctx2.lineWidth=2;ctx2.stroke();
+  vals2.forEach((v,i)=>{const x=i/(vals2.length-1)*W2,y=H2-(v/mx2)*(H2-4);ctx2.beginPath();ctx2.arc(x,y,3,0,Math.PI*2);ctx2.fillStyle='#F5C518';ctx2.fill();});
+
+  // Mini 3: frequency comparison bars
+  const c3=document.getElementById('s4mini3');if(!c3)return;
+  const p3=c3.parentElement;c3.width=p3.offsetWidth;c3.height=p3.offsetHeight;
+  const ctx3=c3.getContext('2d'),W3=c3.width,H3=c3.height;
+  const freqs=[1,2,4,12],clrs=['#4D9EFF','#3DDCBE','#F5C518','#3DDC84'],labels=['год','полг','кварт','мес.'];
+  const vals3=freqs.map(m=>Math.pow(1+0.12/m,m));
+  const mx3=Math.max(...vals3);const mn3=Math.min(...vals3);
+  ctx3.clearRect(0,0,W3,H3);
+  freqs.forEach((_,i)=>{
+    const bw=W3/freqs.length*.65,x=i*(W3/freqs.length)+W3/freqs.length*.18;
+    const bh=(vals3[i]-mn3+0.001)/(mx3-mn3+0.001)*(H3-16)+4;
+    ctx3.fillStyle=clrs[i]+'99';ctx3.fillRect(x,H3-bh,bw,bh);
+    ctx3.fillStyle=clrs[i];ctx3.font='7px Unbounded,sans-serif';ctx3.textAlign='center';ctx3.fillText(labels[i],x+bw/2,H3-2);
+  });
+}
+
+// ─── SLIDE 5 MINI CHARTS ───
+let fv5Rafs=[null,null,null,null];
+function initS5Vizs(){
+  // FV1: Animated pie showing 60% / 40%
+  const c1=document.getElementById('fv1');if(!c1)return;
+  const p1=c1.parentElement;c1.width=p1.offsetWidth;c1.height=p1.offsetHeight;
+  const ctx1=c1.getContext('2d'),W1=c1.width,H1=c1.height;
+  let angle1=0;
+  (function draw(){
+    ctx1.clearRect(0,0,W1,H1);
+    const cx=W1/2,cy=H1/2,r=Math.min(W1,H1)/2-6;
+    // 60% slice (gold)
+    ctx1.beginPath();ctx1.moveTo(cx,cy);ctx1.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*1.2);ctx1.closePath();
+    ctx1.fillStyle='rgba(245,197,24,.7)';ctx1.fill();
+    // 40% slice (dim)
+    ctx1.beginPath();ctx1.moveTo(cx,cy);ctx1.arc(cx,cy,r,-Math.PI/2+Math.PI*1.2,-Math.PI/2+Math.PI*2);ctx1.closePath();
+    ctx1.fillStyle='rgba(255,255,255,.08)';ctx1.fill();
+    // Labels
+    ctx1.fillStyle='rgba(245,197,24,.9)';ctx1.font='bold 12px Unbounded,sans-serif';ctx1.textAlign='center';ctx1.textBaseline='middle';
+    ctx1.fillText('60%',cx+r*.35*Math.cos(-Math.PI/2+Math.PI*.6),cy+r*.35*Math.sin(-Math.PI/2+Math.PI*.6));
+    ctx1.fillStyle='rgba(255,255,255,.35)';ctx1.font='bold 10px Unbounded,sans-serif';
+    ctx1.fillText('40%',cx+r*.4*Math.cos(-Math.PI/2+Math.PI*1.6),cy+r*.4*Math.sin(-Math.PI/2+Math.PI*1.6));
+    fv5Rafs[0]=requestAnimationFrame(draw);
+  })();
+
+  // FV2: Animated bar showing 138 / 600
+  const c2=document.getElementById('fv2');if(!c2)return;
+  const p2=c2.parentElement;c2.width=p2.offsetWidth;c2.height=p2.offsetHeight;
+  const ctx2=c2.getContext('2d'),W2=c2.width,H2=c2.height;
+  let t2=0;
+  (function draw(){
+    t2+=0.018;ctx2.clearRect(0,0,W2,H2);
+    const pct=0.23+Math.abs(Math.sin(t2))*.0;
+    const bh1=(138/600)*(H2-16),bh2=H2-16;
+    const bw=Math.min(W2*.18,30);
+    // full bar (gray)
+    ctx2.fillStyle='rgba(255,255,255,.07)';ctx2.fillRect(W2*.35-bw/2,8,bw,bh2);
+    // partial bar (teal)
+    ctx2.fillStyle='rgba(61,220,190,.7)';ctx2.fillRect(W2*.35-bw/2,8+bh2-bh1,bw,bh1);
+    // labels
+    ctx2.fillStyle='rgba(61,220,190,.9)';ctx2.font='bold 11px JetBrains Mono,monospace';ctx2.textAlign='center';
+    ctx2.fillText('138',W2*.35,bh2+12);
+    ctx2.fillStyle='rgba(255,255,255,.35)';ctx2.font='bold 10px JetBrains Mono,monospace';
+    ctx2.fillText('600',W2*.35,H2-bh2+5>0?6:6);
+    // arrow
+    ctx2.strokeStyle='rgba(61,220,190,.5)';ctx2.lineWidth=1.5;
+    ctx2.beginPath();ctx2.moveTo(W2*.55,H2/2);ctx2.lineTo(W2*.65,H2/2);ctx2.stroke();
+    ctx2.fillStyle='rgba(61,220,190,.6)';ctx2.font='9px JetBrains Mono,monospace';ctx2.textAlign='left';
+    ctx2.fillText('23%',W2*.68,H2/2+4);
+    fv5Rafs[1]=requestAnimationFrame(draw);
+  })();
+
+  // FV3: Discount curve (value decreasing over time)
+  const c3=document.getElementById('fv3');if(!c3)return;
+  const p3=c3.parentElement;c3.width=p3.offsetWidth;c3.height=p3.offsetHeight;
+  const ctx3=c3.getContext('2d'),W3=c3.width,H3=c3.height;
+  let t3=0;
+  (function draw(){
+    t3+=0.01;ctx3.clearRect(0,0,W3,H3);
+    const pts=Array.from({length:30},(_,k)=>({x:k/(29)*W3,y:H3-10-(1/Math.pow(1+0.08,k/3))*(H3-20)}));
+    ctx3.beginPath();pts.forEach((p,i)=>i===0?ctx3.moveTo(p.x,p.y):ctx3.lineTo(p.x,p.y));
+    ctx3.lineTo(W3,H3-4);ctx3.lineTo(0,H3-4);ctx3.closePath();
+    const g=ctx3.createLinearGradient(0,0,0,H3);g.addColorStop(0,'rgba(255,92,92,.3)');g.addColorStop(1,'rgba(255,92,92,0)');
+    ctx3.fillStyle=g;ctx3.fill();
+    ctx3.beginPath();pts.forEach((p,i)=>i===0?ctx3.moveTo(p.x,p.y):ctx3.lineTo(p.x,p.y));
+    ctx3.strokeStyle='rgba(255,92,92,.7)';ctx3.lineWidth=2;ctx3.stroke();
+    // Moving dot
+    const dotIdx=Math.floor(((Math.sin(t3)+1)/2)*28);
+    const dp=pts[dotIdx];
+    ctx3.beginPath();ctx3.arc(dp.x,dp.y,4,0,Math.PI*2);ctx3.fillStyle='#FF5C5C';ctx3.fill();
+    fv5Rafs[2]=requestAnimationFrame(draw);
+  })();
+
+  // FV4: Fluctuating rate line
+  const c4=document.getElementById('fv4');if(!c4)return;
+  const p4=c4.parentElement;c4.width=p4.offsetWidth;c4.height=p4.offsetHeight;
+  const ctx4=c4.getContext('2d'),W4=c4.width,H4=c4.height;
+  let t4=0,baseRates=[5,5.2,4.8,6,5.5,7,6.2,5,5.8,6.5,6,5.5];
+  (function draw(){
+    t4+=0.015;ctx4.clearRect(0,0,W4,H4);
+    const n4=baseRates.length;
+    const vals4=baseRates.map((v,i)=>v+Math.sin(t4+i*.8)*0.4);
+    const mn4=Math.min(...vals4)-0.5,mx4=Math.max(...vals4)+0.5;
+    ctx4.beginPath();
+    vals4.forEach((v,i)=>{const x=i/(n4-1)*W4,y=H4-6-((v-mn4)/(mx4-mn4))*(H4-14);i===0?ctx4.moveTo(x,y):ctx4.lineTo(x,y);});
+    ctx4.strokeStyle='rgba(77,158,255,.7)';ctx4.lineWidth=2;ctx4.stroke();
+    // Fixed baseline
+    const byFix=H4-6-((5.5-mn4)/(mx4-mn4))*(H4-14);
+    ctx4.beginPath();ctx4.moveTo(0,byFix);ctx4.lineTo(W4,byFix);
+    ctx4.strokeStyle='rgba(245,197,24,.25)';ctx4.lineWidth=1;ctx4.setLineDash([4,6]);ctx4.stroke();ctx4.setLineDash([]);
+    fv5Rafs[3]=requestAnimationFrame(draw);
+  })();
+}
+
+// Update onEnter to trigger new animations
+function stopSlideAnims(){
+  if(gbRaf){cancelAnimationFrame(gbRaf);gbRaf=null;}
+  if(s2bgRaf){cancelAnimationFrame(s2bgRaf);s2bgRaf=null;}
+  if(s3bgRaf){cancelAnimationFrame(s3bgRaf);s3bgRaf=null;}
+  fv5Rafs.forEach((r,i)=>{if(r){cancelAnimationFrame(r);fv5Rafs[i]=null;}});
+}
+function onEnter(idx){
+  stopSlideAnims();
+  const el=document.getElementById('s'+(idx+1));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+  if(idx===0)initS1();
+  if(idx===1){initS2Bg();setTimeout(()=>{initGoldBar();},400);}
+  if(idx===2)initS3Bg();
+  if(idx===3){initS4();setTimeout(()=>drawS4Mini(),300);}
+  if(idx===4)setTimeout(()=>initS5Vizs(),200);
+  if(idx===5)animBars();
+  if(idx===6)calcC();
+  if(idx===7)calcD();
+  if(idx===8)startArb();
+  if(idx===9)initS10();
+}
+
+</script>
+</body>
+</html>
